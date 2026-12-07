@@ -150,6 +150,14 @@ func TestSetRDMAReplyHeader(t *testing.T) {
 	assert.Equal(t, "65536", resp.Header.Get(HeaderRDMABytesTransferred))
 }
 
+func TestRDMAGetReplyStatus(t *testing.T) {
+	empty := ""
+	rng := "bytes 0-262143/262144"
+	assert.Equal(t, http.StatusOK, RDMAGetReplyStatus(nil))
+	assert.Equal(t, http.StatusOK, RDMAGetReplyStatus(&empty))
+	assert.Equal(t, http.StatusPartialContent, RDMAGetReplyStatus(&rng))
+}
+
 func TestSetRDMAReplyHeaderNoopForNonFasthttpContext(t *testing.T) {
 	// Must not panic when called with a plain context.Context, e.g. from a
 	// unit test that injects RDMA values via InjectRDMAContext without an

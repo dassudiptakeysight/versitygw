@@ -28,6 +28,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -246,6 +247,18 @@ func SetRDMAReplyHeader(ctx context.Context, rdmaStatus int, transferredBytes in
 	}
 	rctx.Response.Header.Set(HeaderRDMAReply, strconv.Itoa(rdmaStatus))
 	rctx.Response.Header.Set(HeaderRDMABytesTransferred, strconv.FormatInt(transferredBytes, 10))
+}
+
+// RDMAGetReplyStatus returns the x-amz-rdma-reply status for a successful
+// RDMA-offloaded GET. It mirrors the HTTP status the GET handler sends: 206
+// when the backend returned a Content-Range (ranged read), otherwise 200.
+// Clients such as NIXL's OBJ plugin only accept 200 paired with an HTTP 200
+// and 206 paired with an HTTP 206, so the two must agree.
+func RDMAGetReplyStatus(contentRange *string) int {
+	if contentRange != nil && *contentRange != "" {
+		return http.StatusPartialContent
+	}
+	return http.StatusOK
 }
 
 // InjectRDMAContext returns a copy of ctx with RDMA descriptor values set.

@@ -12,7 +12,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-//go:build linux && amd64 && cgo && rdma
+//go:build linux && cgo && rdma
 
 package cubackend
 
@@ -329,7 +329,9 @@ func (cs *CuServer) GetObject(ctx context.Context, input *s3.GetObjectInput) (*s
 	zero := int64(0)
 	res.ContentLength = &zero
 
-	cumiddleware.SetRDMAReplyHeader(ctx, http.StatusOK, size)
+	// The RDMA reply status must match the HTTP status: 206 for a ranged
+	// read (Content-Range set), 200 otherwise.
+	cumiddleware.SetRDMAReplyHeader(ctx, cumiddleware.RDMAGetReplyStatus(res.ContentRange), size)
 	return res, nil
 }
 

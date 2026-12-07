@@ -12,7 +12,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-//go:build !(linux && amd64 && cgo && rdma)
+//go:build !(linux && cgo && rdma)
 
 // Package rdma provides Go bindings to libcuobjserver.
 // This file is a stub for platforms without RDMA support.
